@@ -8,6 +8,9 @@ USER_SERVICE_ENDPOINT = "http://localhost:8041"
 
 
 class UserClient:
+    def __init__(self, debug: bool = False) -> None:
+        self.__debug = debug
+
     def __user_to_string(self, user: dict[str, Any]):
         user_str = "```\n"
         for key, value in user.items():
@@ -64,7 +67,8 @@ class UserClient:
 
         if response.status_code == 200:
             data = response.json()
-            print(f"Get {len(data)} users successfully")
+            if self.__debug:
+                print(f"Get {len(data)} users successfully")
             return self.__users_to_string(data)
 
         raise Exception(f"HTTP {response.status_code}: {response.text}")

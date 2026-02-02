@@ -15,17 +15,19 @@ from task.tools.web_search import WebSearchTool
 
 DIAL_ENDPOINT = "https://ai-proxy.lab.epam.com"
 API_KEY = os.getenv("DIAL_API_KEY")
+DEBUG = bool(os.getenv("DEBUG", False))
 
 
 def main():
     if not API_KEY:
         raise Exception("DIAL_API_KEY variable is not set")
 
-    user_client = UserClient()
+    user_client = UserClient(debug=DEBUG)
     dial_client = DialClient(
         endpoint=DIAL_ENDPOINT,
         deployment_name="gemini-2.5-pro",
         api_key=API_KEY,
+        debug=DEBUG,
         tools=[
             WebSearchTool(api_key=API_KEY, endpoint=DIAL_ENDPOINT),
             GetUserByIdTool(user_client),
@@ -47,9 +49,7 @@ def main():
     while True:
         user_input = input("> ").strip()
         conversation.messages.append(Message(role=Role.USER, content=user_input))
-        assistant_message = dial_client.get_completion(
-            conversation.messages, print_request=True, print_response=True
-        )
+        assistant_message = dial_client.get_completion(conversation.messages)
         conversation.messages.append(assistant_message)
         print(assistant_message.content)
 
