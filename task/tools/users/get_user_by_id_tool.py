@@ -1,29 +1,25 @@
 from typing import Any
 
 from task.tools.users.base import BaseUserServiceTool
+from task.tools.users.models.user_info import UserRequest
 
 
 class GetUserByIdTool(BaseUserServiceTool):
-
     @property
     def name(self) -> str:
-        #TODO: Provide tool name as `get_user_by_id`
-        raise NotImplementedError()
+        return "get_user_by_id"
 
     @property
     def description(self) -> str:
-        #TODO: Provide description of this tool
-        raise NotImplementedError()
+        return "Tool for getting a user by id"
 
     @property
     def input_schema(self) -> dict[str, Any]:
-        #TODO:
-        # Provide tool params Schema. This tool applies user `id` (number) as a parameter and it is required
-        raise NotImplementedError()
+        return UserRequest.model_json_schema()
 
     def execute(self, arguments: dict[str, Any]) -> str:
-        #TODO:
-        # 1. Get int `id` from arguments
-        # 2. Call user_client get_user and return its results
-        # 3. Optional: You can wrap it with `try-except` and return error as string `f"Error while retrieving user by id: {str(e)}"`
-        raise NotImplementedError()
+        try:
+            id = arguments["id"]
+            return self._user_client.get_user(id)
+        except Exception as e:
+            return f"Error while retrieving user by id: {str(e)}"
